@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园易书 - 二手教材交易平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#" onclick="showPage('home')">
+                <i class="bi bi-book"></i> 校园易书
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('home')">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('search')">搜索教材</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('publish')">发布教材</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item" id="navChat" style="display: none;">
+                        <a class="nav-link" href="#" onclick="showPage('chat')">
+                            <i class="bi bi-chat-dots"></i> 消息
+                            <span class="badge bg-danger" id="unreadCount" style="display: none;">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="navMyBooks" style="display: none;">
+                        <a class="nav-link" href="#" onclick="showPage('myBooks')">我的教材</a>
+                    </li>
+                    <li class="nav-item" id="navProfile" style="display: none;">
+                        <a class="nav-link" href="#" onclick="showPage('profile')">个人中心</a>
+                    </li>
+                    <li class="nav-item" id="navLogin">
+                        <a class="nav-link" href="#" onclick="showPage('login')">登录/注册</a>
+                    </li>
+                    <li class="nav-item" id="navLogout" style="display: none;">
+                        <a class="nav-link" href="#" onclick="logout()">退出</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <main class="container my-4">
+        <!-- 首页 -->
+        <div id="homePage" class="page">
+            <div class="row">
+                <div class="col-12">
+                    <div class="hero-section text-center mb-5">
+                        <h1 class="display-4 fw-bold text-primary">校园易书</h1>
+                        <p class="lead text-muted">让知识流动起来，让教材重获新生</p>
+                        <div class="search-box mt-4">
+                            <div class="input-group input-group-lg">
+                                <input type="text" class="form-control" id="homeSearch" placeholder="搜索书名、作者、ISBN或课程名...">
+                                <button class="btn btn-primary" type="button" onclick="searchFromHome()">
+                                    <i class="bi bi-search"></i> 搜索
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="row mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="stats-card">
+                        <div class="stats-number" id="totalBooks">0</div>
+                        <div class="stats-label">在售教材</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stats-card">
+                        <div class="stats-number" id="totalUsers">0</div>
+                        <div class="stats-label">注册用户</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stats-card">
+                        <div class="stats-number" id="totalTransactions">0</div>
+                        <div class="stats-label">成功交易</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stats-card">
+                        <div class="stats-number" id="todayNew">0</div>
+                        <div class="stats-label">今日新增</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 推荐教材 -->
+            <div class="row">
+                <div class="col-12">
+                    <h3 class="mb-4">最新教材推荐</h3>
+                    <div id="recommendedBooks" class="row">
+                        <!-- 动态加载推荐教材 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 搜索页面 -->
+        <div id="searchPage" class="page" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h2 class="mb-4">搜索教材</h2>
+                    <div class="search-filters mb-4">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" id="searchKeyword" placeholder="输入书名、作者、ISBN或课程名...">
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-primary w-100" onclick="searchBooks()">
+                                    <i class="bi bi-search"></i> 搜索
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-3">
+                                <select class="form-select" id="conditionFilter">
+                                    <option value="">选择新旧程度</option>
+                                    <option value="0">全新</option>
+                                    <option value="1">9成新</option>
+                                    <option value="2">8成新</option>
+                                    <option value="3">7成新</option>
+                                    <option value="4">7成新以下</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="priceFilter">
+                                    <option value="">选择价格区间</option>
+                                    <option value="0-20">0-20元</option>
+                                    <option value="20-50">20-50元</option>
+                                    <option value="50-100">50-100元</option>
+                                    <option value="100+">100元以上</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="noteFilter">
+                                    <option value="">重点标注</option>
+                                    <option value="1">含重点标注</option>
+                                    <option value="0">无重点标注</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">清除筛选</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="searchResults" class="row">
+                        <!-- 搜索结果 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 发布教材页面 -->
+        <div id="publishPage" class="page" style="display: none;">
+            <div class="row">
+                <div class="col-lg-8 offset-lg-2">
+                    <h2 class="mb-4">发布教材</h2>
+                    <form id="publishForm">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">书名 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" name="bookName" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">作者 <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" name="author" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">ISBN <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" name="isbn" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">对应课程</label>
+                                            <input type="text" class="form-control" name="courseName" placeholder="如：计算机组成原理">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label">新旧程度 <span class="text-danger">*</span></label>
+                                            <select class="form-select" name="condition" required>
+                                                <option value="">请选择</option>
+                                                <option value="0">全新</option>
+                                                <option value="1">9成新</option>
+                                                <option value="2">8成新</option>
+                                                <option value="3">7成新</option>
+                                                <option value="4">7成新以下</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label">售价 <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control" name="price" min="0" step="0.01" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label">是否含重点标注 <span class="text-danger">*</span></label>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="hasNote" value="1" id="hasNoteYes">
+                                                <label class="form-check-label" for="hasNoteYes">是</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="hasNote" value="0" id="hasNoteNo" checked>
+                                                <label class="form-check-label" for="hasNoteNo">否</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">联系方式</label>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control" name="wechat" placeholder="微信号" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="tel" class="form-control" name="phone" placeholder="手机号（可选）">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">教材图片 <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="file" class="form-control" id="bookImages" accept="image/*" multiple>
+                                    </div>
+                                    <small class="text-muted">支持上传1-3张图片，格式为JPG/PNG，单张不超过5MB</small>
+                                    <div id="imagePreview" class="mt-2 row"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-4">
+                            <button type="button" class="btn btn-secondary me-2" onclick="previewBook()">预览</button>
+                            <button type="submit" class="btn btn-primary">发布教材</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 登录/注册页面 -->
+        <div id="loginPage" class="page" style="display: none;">
+            <div class="row">
+                <div class="col-md-6 offset-md-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <ul class="nav nav-tabs card-header-tabs" id="authTabs">
+                                <li class="nav-item">
+                                    <a class="nav-link active" href="#" onclick="showAuthTab('login')">登录</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="#" onclick="showAuthTab('register')">注册</a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-body">
+                            <!-- 登录表单 -->
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label class="form-label">学号</label>
+                                    <input type="text" class="form-control" name="studentId" required pattern="\d{10}">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">密码</label>
+                                    <input type="password" class="form-control" name="password" required minlength="6">
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary w-100">登录</button>
+                                </div>
+                            </form>
+                            
+                            <!-- 注册表单 -->
+                            <form id="registerForm" style="display: none;">
+                                <div class="mb-3">
+                                    <label class="form-label">用户名</label>
+                                    <input type="text" class="form-control" name="username" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">学号 <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="studentId" required pattern="\d{10}" placeholder="202301001">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">密码 <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" name="password" required minlength="6">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">手机号</label>
+                                    <input type="tel" class="form-control" name="phone" pattern="1[3-9]\d{9}">
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary w-100">注册</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 我的教材页面 -->
+        <div id="myBooksPage" class="page" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h2 class="mb-4">我的教材</h2>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <select class="form-select" id="myBookStatus" onchange="loadMyBooks()">
+                                <option value="">全部状态</option>
+                                <option value="0">待交易</option>
+                                <option value="1">交易中</option>
+                                <option value="2">交易完成</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="myBooksList" class="row">
+                        <!-- 我的教材列表 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 聊天页面 -->
+        <div id="chatPage" class="page" style="display: none;">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">聊天列表</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="chatSessions" class="chat-sessions">
+                                <!-- 聊天会话列表 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0" id="chatTitle">选择一个聊天</h5>
+                            <div id="chatActions" style="display: none;">
+                                <button class="btn btn-sm btn-outline-primary" onclick="markAsTrading()">标记交易中</button>
+                                <button class="btn btn-sm btn-outline-success" onclick="markAsCompleted()">交易完成</button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="chatMessages" class="chat-messages">
+                                <!-- 聊天消息 -->
+                            </div>
+                        </div>
+                        <div class="card-footer" id="chatInputArea" style="display: none;">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="messageInput" placeholder="输入消息...">
+                                <button class="btn btn-primary" onclick="sendMessage()">发送</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人中心页面 -->
+        <div id="profilePage" class="page" style="display: none;">
+            <div class="row">
+                <div class="col-md-6 offset-md-3">
+                    <h2 class="mb-4">个人中心</h2>
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <img id="profileAvatar" src="https://images.unsplash.com/photo-1494790108755-2616b612b5bc?w=100&h=100&fit=crop&crop=face" class="rounded-circle" width="100" height="100" alt="头像">
+                            </div>
+                            <h4 id="profileName">用户名</h4>
+                            <p class="text-muted" id="profileStudentId">学号</p>
+                            <div class="row text-center mt-4">
+                                <div class="col-4">
+                                    <div class="profile-stat">
+                                        <div class="profile-stat-number" id="profileBooks">0</div>
+                                        <div class="profile-stat-label">发布教材</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="profile-stat">
+                                        <div class="profile-stat-number" id="profileTransactions">0</div>
+                                        <div class="profile-stat-label">成功交易</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="profile-stat">
+                                        <div class="profile-stat-number" id="profileJoinDate">0</div>
+                                        <div class="profile-stat-label">注册天数</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 教材详情模态框 -->
+        <div class="modal fade" id="bookDetailModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="bookDetailTitle">教材详情</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="bookDetailContent">
+                            <!-- 教材详情内容 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-light text-center py-4 mt-5">
+        <div class="container">
+            <p class="text-muted mb-0">&copy; 2025 校园易书. 让知识流动起来</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
